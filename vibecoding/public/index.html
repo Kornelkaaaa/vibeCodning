@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Application Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --radius: 8px;
+
+      /* Status colours */
+      --applied: #58a6ff;
+      --interview: #e3b341;
+      --offer: #3fb950;
+      --rejected: #f85149;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem 1rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { font-size: 1.8rem; font-weight: 600; }
+    header p { color: var(--text-muted); margin-top: 0.25rem; }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem;
+    }
+
+    /* Add form */
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .add-form input {
+      padding: 0.6rem 0.8rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .add-form input:focus { outline: none; border-color: var(--accent); }
+
+    .add-form-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .add-form-row input {
+      flex: 1;
+      padding: 0.6rem 0.8rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .add-form-row input:focus { outline: none; border-color: var(--accent); }
+    .add-form-row button {
+      padding: 0.6rem 1.2rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .add-form-row button:hover { background: var(--accent-hover); }
+
+    /* Filter tabs */
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .filters button {
+      padding: 0.3rem 0.8rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .filters button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Job cards */
+    .job-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .job-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      transition: border-color 0.15s;
+    }
+    .job-card:hover { border-color: var(--accent); }
+
+    .job-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .job-info { flex: 1; }
+    .job-company { font-weight: 600; font-size: 1rem; }
+    .job-role { color: var(--text-muted); font-size: 0.9rem; }
+
+    /* Status badge + select */
+    .status-wrap { display: flex; align-items: center; gap: 0.5rem; }
+
+    .status-select {
+      padding: 0.25rem 0.5rem;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      appearance: none;
+      text-align: center;
+    }
+    .status-APPLIED  { background: rgba(88,166,255,0.15); color: var(--applied); }
+    .status-INTERVIEW{ background: rgba(227,179,65,0.15); color: var(--interview); }
+    .status-OFFER    { background: rgba(63,185,80,0.15);  color: var(--offer); }
+    .status-REJECTED { background: rgba(248,81,73,0.15);  color: var(--rejected); }
+
+    .job-delete {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+    }
+    .job-delete:hover { color: var(--rejected); background: rgba(248,81,73,0.1); }
+
+    .job-notes {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.5rem;
+    }
+
+    .job-date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+    }
+    .empty-state span { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+
+    /* Status bar */
+    .status-bar {
+      text-align: center;
+      padding: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Job Application Tracker</h1>
+    <p>Track every application, interview, and offer in one place</p>
+  </header>
+
+  <main>
+    <!-- Add form: company + role on first row, notes + button on second -->
+    <form id="addForm">
+      <div class="add-form">
+        <input type="text" id="inputCompany" placeholder="Company name" required />
+        <input type="text" id="inputRole"    placeholder="Role / position" required />
+      </div>
+      <div class="add-form-row">
+        <input type="text" id="inputNotes" placeholder="Notes (optional)" />
+        <button type="submit">Add Application</button>
+      </div>
+    </form>
+
+    <!-- Filter by status -->
+    <div class="filters" role="tablist">
+      <button class="active" data-filter="ALL">All</button>
+      <button data-filter="APPLIED">Applied</button>
+      <button data-filter="INTERVIEW">Interview</button>
+      <button data-filter="OFFER">Offer</button>
+      <button data-filter="REJECTED">Rejected</button>
+    </div>
+
+    <ul class="job-list" id="jobList" aria-live="polite"></ul>
+    <div class="status-bar" id="statusBar"></div>
+  </main>
+
+  <script>
+    const API = '/api/jobs';
+    const jobList  = document.getElementById('jobList');
+    const statusBar = document.getElementById('statusBar');
+    const addForm  = document.getElementById('addForm');
+    let currentFilter = 'ALL';
+
+    const STATUSES = ['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED'];
+
+    // Format an ISO timestamp to a readable date
+    function formatDate(iso) {
+      return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function escapeHtml(text) {
+      const d = document.createElement('div');
+      d.textContent = text;
+      return d.innerHTML;
+    }
+
+    // Build the <select> HTML with the current status pre-selected
+    function statusSelect(app) {
+      const options = STATUSES.map(s =>
+        `<option value="${s}" ${app.status === s ? 'selected' : ''}>${s[0] + s.slice(1).toLowerCase()}</option>`
+      ).join('');
+      return `<select class="status-select status-${app.status}" data-id="${app.id}" aria-label="Change status">
+        ${options}
+      </select>`;
+    }
+
+    async function loadJobs() {
+      try {
+        const url = currentFilter === 'ALL' ? API : `${API}?status=${currentFilter}`;
+        const res  = await fetch(url);
+        const jobs = await res.json();
+        renderJobs(jobs);
+      } catch {
+        jobList.innerHTML = '<li class="empty-state"><span>⚠️</span>Failed to load applications</li>';
+      }
+    }
+
+    function renderJobs(jobs) {
+      if (jobs.length === 0) {
+        jobList.innerHTML = '<li class="empty-state"><span>📋</span>No applications yet — add one above!</li>';
+        statusBar.textContent = '';
+        return;
+      }
+
+      jobList.innerHTML = jobs.map(app => `
+        <li class="job-card" data-id="${app.id}">
+          <div class="job-card-header">
+            <div class="job-info">
+              <div class="job-company">${escapeHtml(app.company)}</div>
+              <div class="job-role">${escapeHtml(app.role)}</div>
+            </div>
+            <div class="status-wrap">
+              ${statusSelect(app)}
+              <button class="job-delete" aria-label="Delete ${escapeHtml(app.company)}">✕</button>
+            </div>
+          </div>
+          ${app.notes ? `<div class="job-notes">${escapeHtml(app.notes)}</div>` : ''}
+          <div class="job-date">Applied: ${formatDate(app.appliedAt)}</div>
+        </li>
+      `).join('');
+
+      // Summary line: e.g. "5 applications — 1 offer, 2 interviews"
+      const counts = STATUSES.reduce((acc, s) => {
+        acc[s] = jobs.filter(j => j.status === s).length;
+        return acc;
+      }, {});
+      const parts = STATUSES.filter(s => counts[s] > 0)
+        .map(s => `${counts[s]} ${s.toLowerCase()}`);
+      statusBar.textContent = `${jobs.length} application${jobs.length !== 1 ? 's' : ''} — ${parts.join(', ')}`;
+    }
+
+    // Add a new application
+    addForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const company = document.getElementById('inputCompany').value.trim();
+      const role    = document.getElementById('inputRole').value.trim();
+      const notes   = document.getElementById('inputNotes').value.trim();
+      if (!company || !role) return;
+
+      await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company, role, notes }),
+      });
+
+      addForm.reset();
+      loadJobs();
+    });
+
+    // Status change or delete via event delegation
+    jobList.addEventListener('change', async (e) => {
+      if (!e.target.matches('select.status-select')) return;
+      const id     = e.target.dataset.id;
+      const status = e.target.value;
+
+      await fetch(`${API}/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+
+      loadJobs();
+    });
+
+    jobList.addEventListener('click', async (e) => {
+      if (!e.target.classList.contains('job-delete')) return;
+      const card = e.target.closest('.job-card');
+      if (!card) return;
+
+      await fetch(`${API}/${card.dataset.id}`, { method: 'DELETE' });
+      loadJobs();
+    });
+
+    // Filter tabs
+    document.querySelector('.filters').addEventListener('click', (e) => {
+      if (e.target.tagName !== 'BUTTON') return;
+      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      currentFilter = e.target.dataset.filter;
+      loadJobs();
+    });
+
+    loadJobs();
+  </script>
+</body>
+</html>

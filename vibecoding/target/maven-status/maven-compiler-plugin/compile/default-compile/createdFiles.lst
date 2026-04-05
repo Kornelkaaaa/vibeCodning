@@ -1,0 +1,11 @@
+com\vibetracker\controller\FaviconController.class
+com\vibetracker\repository\JobApplicationRepository.class
+com\vibetracker\controller\TaskController.class
+com\vibetracker\VibeTaskTrackerApplication.class
+com\vibetracker\controller\JobApplicationController.class
+com\vibetracker\repository\TaskRepository.class
+com\vibetracker\model\JobApplication.class
+com\vibetracker\model\JobApplicationStatus.class
+com\vibetracker\model\Task.class
+com\vibetracker\controller\HealthController.class
+com\vibetracker\controller\GlobalExceptionHandler.class
